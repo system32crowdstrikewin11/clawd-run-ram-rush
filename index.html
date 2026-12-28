@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>CLAWD RUN: RAM RUSH — Sky &amp; Volumetric Edition</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=JetBrains+Mono:wght@600;800&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="game-container">
+    <div id="world-bubble">GIVE ME YOUR RAM!</div>
+    <div id="clawd-marker">CLAWD: 22.0m</div>
+
+    <!-- Mystery Box Live Loot Banner -->
+    <div id="loot-banner">
+      <span class="ico" id="loot-banner-ico" data-ico="mysteryBox" data-size="24"></span>
+      <div style="text-align: left;">
+        <div id="loot-banner-sub">MYSTERY BOX UNLOCKED</div>
+        <div id="loot-banner-title">+150 RAM</div>
+      </div>
+    </div>
+
+    <div id="toast"></div>
+
+    <!-- Compact Single-Row HUD -->
+    <div id="hud">
+      <div class="hud-top">
+        <div class="hud-left">
+          <div class="hud-pill">
+            <span class="score-val" id="hud-score">000000</span>
+            <span class="mult-badge" id="hud-mult">x1</span>
+          </div>
+          <div class="hud-pill" title="DDR5 RAM Sticks">
+            <span class="ico" data-ico="ram" data-size="16"></span>
+            <span class="stat-lbl" style="color: var(--green);">RAM</span>
+            <span class="stat-num" id="hud-ram" style="color: var(--green);">0</span>
+          </div>
+          <div class="hud-pill" title="GPUs (Revive Keys)">
+            <span class="ico" data-ico="gpu" data-size="16"></span>
+            <span class="stat-lbl" style="color: var(--gold);">GPU</span>
+            <span class="stat-num" id="hud-gpu" style="color: var(--gold);">0</span>
+          </div>
+        </div>
+
+        <div class="hud-right">
+          <div class="hud-pill" id="hud-fps-pill" title="Live FPS & Internal Render Scale">
+            <span class="stat-num" id="hud-fps" style="color: var(--green); font-size: 11px;">60 FPS</span>
+            <span style="font-size: 9.5px; color: #94a3b8;" id="hud-scale-txt">100%</span>
+          </div>
+          <div class="hud-pill" id="hud-best-pill" title="Best Score">
+            <span class="ico" data-ico="trophy" data-size="14"></span>
+            <span class="stat-lbl" style="color: #94a3b8;">BEST</span>
+            <span class="stat-num" id="hud-best" style="color: var(--cyan);">0</span>
+          </div>
+          <button class="hud-btn" id="btn-gfx" title="ApexEngine GFX Settings">
+            <span class="ico" data-ico="gfx" data-size="15"></span>
+            <span class="stat-lbl">GFX</span>
+          </button>
+          <button class="hud-btn" id="btn-mute" title="Toggle Audio & Voice">
+            <span class="ico" id="mute-ico" data-ico="soundOn" data-size="15"></span>
+          </button>
+          <button class="hud-btn" id="btn-pause" title="Pause (P)">
+            <span class="ico" data-ico="pause" data-size="15"></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Policeman Mode Chase HUD -->
+      <div id="police-hud">
+        <div style="font-family: 'Orbitron', sans-serif; font-size: 11px; font-weight: 900; color: var(--clawd); display: inline-flex; align-items: center; gap: 6px;">
+          <span class="ico" data-ico="clawd" data-size="18"></span>
+          <span>CLAWD: <span id="hud-dist">22.0m</span></span>
+        </div>
+        <div>
+          <div style="font-size: 8px; color: #94a3b8; margin-bottom: 2px; display: inline-flex; align-items: center; gap: 4px;">
+            <span class="ico" data-ico="siren" data-size="11"></span>
+            <span>OVERDRIVE</span>
+          </div>
+          <div class="chase-track"><div class="chase-fill" id="hud-overdrive-fill"></div></div>
+        </div>
+        <div style="font-family: 'Orbitron', sans-serif; font-size: 10px; font-weight: 900; color: var(--gold); display: inline-flex; align-items: center; gap: 5px;">
+          <span class="ico" data-ico="cuffs" data-size="14"></span>
+          <span>ARRESTS: <span id="hud-arrests">0</span></span>
+        </div>
+      </div>
+
+      <!-- Active Powerup Bars -->
+      <div id="powerup-bars">
+        <div class="pu-bar-item" id="bar-flight">
+          <div class="pu-label">
+            <span class="pu-label-left" id="lbl-flight-wrap" style="color: var(--clawd);">
+              <span class="ico" id="ico-flight-bar" data-ico="jetpack" data-size="13"></span>
+              <span id="lbl-flight">JETPACK</span>
+            </span>
+            <span id="txt-flight">12s</span>
+          </div>
+          <div class="pu-track"><div class="pu-fill" id="fill-flight" style="background: var(--clawd);"></div></div>
+        </div>
+        <div class="pu-bar-item" id="bar-ssd">
+          <div class="pu-label">
+            <span class="pu-label-left" style="color: var(--cyan);">
+              <span class="ico" id="ico-ssd-bar" data-ico="ssd" data-size="13"></span>
+              <span id="lbl-ssd">NVMe SSD</span>
+            </span>
+            <span id="txt-ssd">20s</span>
+          </div>
+          <div class="pu-track"><div class="pu-fill" id="fill-ssd" style="background: var(--cyan);"></div></div>
+        </div>
+        <div class="pu-bar-item" id="bar-magnet">
+          <div class="pu-label">
+            <span class="pu-label-left" style="color: var(--green);">
+              <span class="ico" data-ico="magnet" data-size="13"></span>
+              <span>GC MAGNET</span>
+            </span>
+            <span id="txt-magnet">12s</span>
+          </div>
+          <div class="pu-track"><div class="pu-fill" id="fill-magnet" style="background: var(--green);"></div></div>
+        </div>
+        <div class="pu-bar-item" id="bar-overclock">
+          <div class="pu-label">
+            <span class="pu-label-left" style="color: var(--gold);">
+              <span class="ico" data-ico="overclock" data-size="13"></span>
+              <span>2x CLOCK</span>
+            </span>
+            <span id="txt-overclock">15s</span>
+          </div>
+          <div class="pu-track"><div class="pu-fill" id="fill-overclock" style="background: var(--gold);"></div></div>
+        </div>
+      </div>
+
+      <!-- Bottom HUD -->
+      <div class="hud-bottom">
+        <div class="hud-bottom-left">
+          <button id="booster-btn" title="Activate +5x Score Booster (Key B, stacks up to +15x)">
+            <span class="ico" data-ico="booster" data-size="18"></span>
+            <div style="text-align: left;">
+              <div style="font-family: 'Orbitron', sans-serif; font-size: 10.5px; font-weight: 900; color: #fef08a;">+5x BOOSTER</div>
+              <div style="font-size: 8.5px; color: #fed7aa;" id="booster-btn-sub">KEY B (0/3)</div>
+            </div>
+            <span class="action-badge" style="background: var(--gold);" id="hud-booster-count">2</span>
+          </button>
+          <div class="hud-pill" style="font-size: 11px; color: #94a3b8;">
+            SPEED <span id="hud-speed" style="color: #fff; font-weight: 800;">1.0x</span>
+          </div>
+        </div>
+
+        <button id="action-btn" title="Activate NVMe SSD / Overdrive (Space / Shift / Double-Tap)">
+          <span class="ico" id="action-icon" data-ico="ssd" data-size="22"></span>
+          <div style="text-align: left;">
+            <div style="font-family: 'Orbitron', sans-serif; font-size: 11px; font-weight: 900; color: var(--cyan);" id="action-title">NVMe SSD</div>
+            <div style="font-size: 9px; color: #94a3b8;" id="action-sub">SPACE / 2x TAP</div>
+          </div>
+          <span class="action-badge" id="hud-ssd-count">5</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Start Overlay -->
+    <div class="overlay" id="overlay-start">
+      <div class="title-card">
+        <h1 class="game-title">CLAWD RUN: RAM RUSH</h1>
+        <div class="game-sub">
+          Raymarched 3D Volumetric Clouds, Cyber Scooter (5.5s flight), Code Jetpack (12.5s flight) with Aerial Sky RAM, GC Magnets, Score Boosters &amp; Mystery Boxes!
+        </div>
+
+        <div class="mode-selector">
+          <div class="mode-card selected-escape" id="card-escape">
+            <div class="mode-title" style="color: var(--clawd);">
+              <span class="ico" data-ico="clawd" data-size="22"></span>
+              <span>ESCAPE MODE</span>
+            </div>
+            <div class="mode-desc">Play as <strong>Clawd</strong>! Outrun Sam Altman, fly on Scooters &amp; Jetpacks for Sky RAM, and crack Mystery Boxes.</div>
+          </div>
+          <div class="mode-card" id="card-police">
+            <div class="mode-title" style="color: var(--cyan);">
+              <span class="ico" data-ico="policeCap" data-size="20"></span>
+              <span>POLICEMAN MODE</span>
+            </div>
+            <div class="mode-desc">Play as <strong>Sam Altman</strong>! Chase runaway AI Clawd, deploy Overdrive SSD Pursuit, and seize its RAM!</div>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn" id="btn-play">
+            <span class="ico" id="btn-play-ico" data-ico="play" data-size="14"></span>
+            <span id="btn-play-txt">START ESCAPE</span>
+          </button>
+          <button class="btn cyan" id="btn-open-shop">
+            <span class="ico" data-ico="shop" data-size="15"></span>
+            <span>HARDWARE SHOP</span>
+          </button>
+          <button class="btn ghost" id="btn-start-gfx">
+            <span class="ico" data-ico="gfx" data-size="15"></span>
+            <span>APEX GFX</span>
+          </button>
+        </div>
+        <div class="btn-row" style="margin-top: 8px;">
+          <label class="btn ghost small" for="cop-file-input" style="cursor: pointer;">
+            <span class="ico" data-ico="camera" data-size="14"></span>
+            <span>Upload Custom Cop Face</span>
+          </label>
+          <input type="file" id="cop-file-input" accept="image/*" style="display: none;" />
+        </div>
+        <div class="controls-bar">
+          <kbd>A</kbd>/<kbd>D</kbd> Lanes &nbsp;|&nbsp;
+          <kbd>W</kbd>/<kbd>S</kbd> Jump/Roll &nbsp;|&nbsp;
+          <kbd>Space</kbd>/2xTap SSD &nbsp;|&nbsp;
+          <kbd>B</kbd> +5x Score Booster
+        </div>
+      </div>
+    </div>
+
+    <!-- Pause Overlay -->
+    <div class="overlay dark-bg hidden" id="overlay-pause">
+      <div class="title-card" style="margin: auto;">
+        <h2 class="game-title" style="font-size: 26px;">PAUSED</h2>
+        <div class="btn-row" style="margin-top: 16px;">
+          <button class="btn" id="btn-resume">
+            <span class="ico" data-ico="play" data-size="14"></span>
+            <span>RESUME</span>
+          </button>
+          <button class="btn cyan" id="btn-pause-shop">
+            <span class="ico" data-ico="shop" data-size="15"></span>
+            <span>SHOP</span>
+          </button>
+          <button class="btn ghost" id="btn-pause-gfx">
+            <span class="ico" data-ico="gfx" data-size="15"></span>
+            <span>APEX GFX</span>
+          </button>
+          <button class="btn ghost" id="btn-pause-restart">
+            <span class="ico" data-ico="restart" data-size="15"></span>
+            <span>RESTART</span>
+          </button>
+          <button class="btn ghost" id="btn-pause-menu">
+            <span class="ico" data-ico="menu" data-size="14"></span>
+            <span>MENU</span>
+          </button>
+        </div>
+        <div class="btn-row" style="margin-top: 10px;">
+          <label class="btn ghost small" for="cop-file-input" style="cursor: pointer;">
+            <span class="ico" data-ico="camera" data-size="14"></span>
+            <span>Swap Cop Face Image</span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- APEX GFX SETTINGS DRAWER -->
+    <div class="overlay dark-bg hidden" id="overlay-gfx">
+      <div class="title-card gfx-card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+          <h2 class="game-title" style="font-size: 22px; display: inline-flex; align-items: center; gap: 8px;">
+            <span class="ico" data-ico="gfx" data-size="20"></span>
+            <span>APEX GFX SETTINGS</span>
+          </h2>
+          <span style="font-size: 10px; color: var(--green); font-weight: 800;" id="gfx-live-diag">60 FPS</span>
+        </div>
+
+        <div class="gfx-section">
+          <div class="gfx-sec-title">QUALITY PRESET</div>
+          <div class="gfx-chips" id="gfx-presets">
+            <button class="gfx-chip" data-preset="potato">POTATO</button>
+            <button class="gfx-chip" data-preset="low">LOW</button>
+            <button class="gfx-chip" data-preset="med">MED</button>
+            <button class="gfx-chip" data-preset="high">HIGH</button>
+          </div>
+        </div>
+
+        <div class="gfx-section">
+          <div class="gfx-sec-title"><span class="ico" data-ico="sun" data-size="13"></span> ATMOSPHERE &amp; WEATHER</div>
+          <div class="gfx-chips" id="gfx-atmo">
+            <button class="gfx-chip" data-atmo="0">CYBER NIGHT</button>
+            <button class="gfx-chip" data-atmo="1">GOLDEN HOUR</button>
+            <button class="gfx-chip" data-atmo="2">BLUE HOUR</button>
+            <button class="gfx-chip" data-atmo="3">NEON STORM</button>
+          </div>
+        </div>
+
+        <div class="gfx-section">
+          <div class="gfx-sec-title">COLOR GRADE (ACES FILMIC)</div>
+          <div class="gfx-chips" id="gfx-grade">
+            <button class="gfx-chip" data-grade="0">CINEMA</button>
+            <button class="gfx-chip" data-grade="1">VIVID</button>
+            <button class="gfx-chip" data-grade="2">NOIR</button>
+            <button class="gfx-chip" data-grade="3">CLEAN</button>
+          </div>
+        </div>
+
+        <div class="gfx-section">
+          <div class="gfx-sec-title">RENDER SCALE &amp; ADAPTIVE DRS</div>
+          <div class="gfx-chips" id="gfx-scale">
+            <button class="gfx-chip" data-scale="0.5">50%</button>
+            <button class="gfx-chip" data-scale="0.67">67%</button>
+            <button class="gfx-chip" data-scale="0.75">75%</button>
+            <button class="gfx-chip" data-scale="0.85">85%</button>
+            <button class="gfx-chip" data-scale="1">100%</button>
+            <button class="gfx-chip" id="toggle-drs">ADAPTIVE DRS: ON</button>
+          </div>
+        </div>
+
+        <div class="gfx-section">
+          <div class="gfx-sec-title">ENGINE FEATURES</div>
+          <div class="gfx-toggles">
+            <button class="gfx-chip" id="toggle-volclouds">VOL CLOUDS</button>
+            <button class="gfx-chip" id="toggle-bloom">HDR BLOOM</button>
+            <button class="gfx-chip" id="toggle-shadows">SOFT SHADOWS</button>
+            <button class="gfx-chip" id="toggle-sky">3D SKY DOME</button>
+            <button class="gfx-chip" id="toggle-ibl">PBR IBL</button>
+            <button class="gfx-chip" id="toggle-rcas">RCAS SHARPEN</button>
+            <button class="gfx-chip" id="toggle-mblur">MOTION BLUR</button>
+          </div>
+        </div>
+
+        <div class="btn-row" style="margin-top: 12px;">
+          <button class="btn cyan" id="btn-close-gfx">DONE</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Shop Modal -->
+    <div class="overlay dark-bg hidden" id="overlay-shop">
+      <div class="title-card" style="margin: auto;">
+        <h2 class="game-title" style="font-size: 24px;">HARDWARE SHOP</h2>
+        <div class="game-sub" style="margin-bottom: 8px;">
+          Banked RAM: <strong id="shop-ram" style="color: var(--green);">0</strong> &nbsp;|&nbsp;
+          SSDs: <strong id="shop-ssds" style="color: var(--cyan);">0</strong> &nbsp;|&nbsp;
+          GPUs: <strong id="shop-gpus" style="color: var(--gold);">0</strong> &nbsp;|&nbsp;
+          Boosters: <strong id="shop-boosters" style="color: var(--clawd);">0</strong>
+        </div>
+
+        <div id="shop-loot-reveal">
+          <span class="ico" id="shop-loot-ico" data-ico="mysteryBox" data-size="18"></span>
+          <span id="shop-loot-txt">OPENED: +150 RAM!</span>
+        </div>
+
+        <div class="shop-item">
+          <div>
+            <div class="shop-item-title" style="color: var(--cyan);">
+              <span class="ico" data-ico="ssd" data-size="17"></span>
+              <span>NVMe SSD Hoverboard (x1)</span>
+            </div>
+            <div style="font-size: 10.5px; color: #94a3b8;">20s hoverboard + 1-hit EMP crash shield</div>
+          </div>
+          <button class="btn cyan small" id="btn-buy-ssd">30 RAM</button>
+        </div>
+
+        <div class="shop-item">
+          <div>
+            <div class="shop-item-title" style="color: var(--cyan);">
+              <span class="ico" data-ico="ssd" data-size="17"></span>
+              <span>NVMe SSD Pack (x5)</span>
+            </div>
+            <div style="font-size: 10.5px; color: #94a3b8;">Bulk discount for serious RAM runners</div>
+          </div>
+          <button class="btn cyan small" id="btn-buy-ssd5">120 RAM</button>
+        </div>
+
+        <div class="shop-item">
+          <div>
+            <div class="shop-item-title" style="color: var(--clawd);">
+              <span class="ico" data-ico="booster" data-size="17"></span>
+              <span>Score Booster +5x (x1)</span>
+            </div>
+            <div style="font-size: 10.5px; color: #94a3b8;">Stack up to +15x permanent run multiplier</div>
+          </div>
+          <button class="btn small" id="btn-buy-booster">80 RAM</button>
+        </div>
+
+        <div class="shop-item">
+          <div>
+            <div class="shop-item-title" style="color: var(--purple);">
+              <span class="ico" data-ico="mysteryBox" data-size="17"></span>
+              <span>Cyber Mystery Box</span>
+            </div>
+            <div style="font-size: 10.5px; color: #94a3b8;">Win RAM Jackpots, GPUs, SSDs, or Boosters!</div>
+          </div>
+          <button class="btn purple small" id="btn-buy-box">100 RAM</button>
+        </div>
+
+        <div class="shop-item">
+          <div>
+            <div class="shop-item-title" style="color: var(--gold);">
+              <span class="ico" data-ico="gpu" data-size="17"></span>
+              <span>H100 GPU Key (x1)</span>
+            </div>
+            <div style="font-size: 10.5px; color: #94a3b8;">Revive mid-run or deploy Drone Reinforcements</div>
+          </div>
+          <button class="btn gold small" id="btn-buy-gpu">150 RAM</button>
+        </div>
+
+        <div class="btn-row" style="margin-top: 12px;">
+          <button class="btn ghost" id="btn-close-shop">CLOSE</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Game Over Overlay -->
+    <div class="overlay dark-bg hidden" id="overlay-gameover">
+      <div class="title-card" style="margin: auto; border-color: var(--pink);">
+        <h2 class="game-title" id="go-title" style="font-size: 24px; background: linear-gradient(90deg, #fb7185, #f43f5e); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+          CAUGHT! SAM TOOK YOUR RAM!
+        </h2>
+        <div class="game-sub" id="go-reason">"Give me your RAM!" -- Officer Sam Altman</div>
+
+        <div class="stats-grid">
+          <div class="stat-card"><div class="lbl">SCORE</div><div class="val" id="go-score">0</div></div>
+          <div class="stat-card"><div class="lbl">MODE BEST</div><div class="val" id="go-best" style="color: var(--cyan);">0</div></div>
+          <div class="stat-card"><div class="lbl" id="go-stat3-lbl">RAM COLLECTED</div><div class="val" id="go-ram" style="color: var(--green);">0</div></div>
+          <div class="stat-card"><div class="lbl">GPUs OWNED</div><div class="val" id="go-gpu">0</div></div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn gold" id="btn-revive">
+            <span class="ico" id="btn-revive-ico" data-ico="gpu" data-size="16"></span>
+            <span id="btn-revive-txt">REVIVE WITH GPU (1)</span>
+          </button>
+        </div>
+        <div class="btn-row" style="margin-top: 10px;">
+          <button class="btn" id="btn-retry">
+            <span class="ico" data-ico="play" data-size="14"></span>
+            <span>PLAY AGAIN</span>
+          </button>
+          <button class="btn blue" id="btn-switch-mode">
+            <span class="ico" data-ico="swap" data-size="15"></span>
+            <span>SWITCH MODE</span>
+          </button>
+          <button class="btn ghost" id="btn-go-menu">
+            <span class="ico" data-ico="menu" data-size="14"></span>
+            <span>MENU</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/icons.js"></script>
+  <script src="js/default_voice.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/gfx.js"></script>
+  <script src="js/models.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
