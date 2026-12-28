@@ -31,12 +31,14 @@ No install or build step is needed. The game runs directly in a modern desktop o
 - Raymarched volumetric clouds, sky dome, bloom, PBR lighting, adaptive resolution, and multiple quality presets
 - Procedural models, particles, and sound effects
 - Scooter and jetpack flights with aerial Sky RAM
+- Balanced flight power-up rarity: Scooter is uncommon and Jetpack is rare, with cooldown windows between spawns
 - GC Magnet, 2x Clock, Overclock, boosters, and mystery boxes
 - Hardware shop with persistent RAM, SSDs, GPUs, boosters, and upgrades
 - Custom cop-face image upload
 - Audio Studio with music/SFX/voice toggles, volume sliders, a collectible SFX test pad, and custom BGM or voice-clip uploads saved locally in the browser
 - Built-in megaphone voice clip, plus System TTS as an alternative voice mode
 - Fullscreen mode with mobile safe-area and viewport support
+- Responsive HUD and scrollable menus for phones, tablets, and short landscape screens, with touch-friendly controls and proper canvas swipe handling
 
 ## Run locally
 

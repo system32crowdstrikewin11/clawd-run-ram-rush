@@ -576,11 +576,7 @@
 
     if (hasRamp || Math.random() < 0.55) {
       for (let rz = -5; rz <= 5; rz += 2.5) spawnRamStick(laneIdx, zPos + rz, TRAIN_HEIGHT + 0.9);
-      const rooftopRoll = Math.random();
-      if (rooftopRoll < 0.14) spawnPowerup(laneIdx, zPos, 'jetpack', TRAIN_HEIGHT + 1.35);
-      else if (rooftopRoll < 0.28) spawnPowerup(laneIdx, zPos, 'scooter', TRAIN_HEIGHT + 1.25);
-      else if (rooftopRoll < 0.40) spawnPowerup(laneIdx, zPos, 'mystery_box', TRAIN_HEIGHT + 1.15);
-      else if (rooftopRoll < 0.56) spawnGPU(laneIdx, zPos, TRAIN_HEIGHT + 1.15);
+      if (CR.trySpawnRooftopBonus) CR.trySpawnRooftopBonus(laneIdx, zPos, TRAIN_HEIGHT);
     }
   }
 

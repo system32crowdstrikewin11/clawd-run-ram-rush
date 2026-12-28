@@ -15,7 +15,6 @@
   box-sizing: border-box;
   user-select: none;
   -webkit-user-select: none;
-  touch-action: none;
 }
 
 html, body {
@@ -722,4 +721,143 @@ html, body, #game-container {
 }
 @media (max-width: 640px) {
   .sfx-pad { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* BLOCK 8: RESPONSIVE UI SCALING */
+canvas {
+  touch-action: none;
+}
+
+button, label.btn, label.gfx-chip, .mode-card, .gfx-chip, .hud-btn, .hud-pill {
+  touch-action: manipulation;
+}
+
+.audio-range {
+  touch-action: pan-x;
+}
+
+/* Safe scrollable modal centering (prevents top-cropping on mobile & landscape) */
+.overlay {
+  justify-content: flex-start;
+  align-items: center;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+}
+
+.title-card {
+  margin: auto;
+  max-width: min(590px, 100%);
+  touch-action: pan-y;
+}
+
+.gfx-card, .audio-card {
+  max-width: min(620px, 100%);
+}
+
+/* Fluid Top HUD that never clips off-screen */
+.hud-top {
+  flex-wrap: wrap;
+  row-gap: 5px;
+  column-gap: 6px;
+  align-items: flex-start;
+}
+
+.hud-left, .hud-right {
+  flex-wrap: wrap;
+  gap: 5px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.hud-pill {
+  padding: 4px 8px;
+  gap: 5px;
+}
+
+.hud-btn {
+  padding: 6px 7px;
+  min-width: 30px;
+  min-height: 30px;
+}
+
+.shop-item > div:first-child {
+  min-width: 0;
+  flex: 1;
+}
+
+.shop-item .btn {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+#toast, #loot-banner {
+  max-width: calc(100vw - 24px);
+}
+
+#loot-banner-title {
+  font-size: clamp(11px, 2.8vw, 14px);
+}
+
+@media (max-width: 820px) {
+  .stat-lbl { display: none; }
+  .hud-pill { padding: 4px 7px; gap: 4px; }
+  .hud-btn { padding: 5px 7px; }
+}
+
+@media (max-width: 680px) {
+  #hud-best-pill { display: none; }
+  #hud { padding: max(6px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); }
+  .score-val { font-size: clamp(12px, 3.6vw, 16px); }
+  .stat-num { font-size: 11px; }
+  .mult-badge { font-size: 9px; padding: 2px 5px; }
+  #police-hud { top: 44px; padding: 4px 9px; gap: 8px; font-size: 10px; }
+  .chase-track { width: 70px; }
+  #powerup-bars { top: 48px; left: 8px; }
+  .pu-bar-item { width: 126px; padding: 3px 6px; }
+  #action-btn { padding: 6px 10px; gap: 7px; border-radius: 12px; }
+  #action-title { font-size: 10px !important; }
+  #action-sub { font-size: 8px !important; }
+  #booster-btn { padding: 5px 9px; gap: 6px; border-radius: 11px; }
+  .action-badge { font-size: 10.5px; padding: 2px 6px; }
+  .title-card { padding: 14px 14px; border-radius: 16px; }
+  .btn { font-size: 11px; padding: 8px 13px; gap: 5px; }
+  .btn.small { font-size: 10px; padding: 6px 9px; }
+  .mode-selector { gap: 7px; margin-bottom: 10px; }
+  .mode-card { padding: 9px 8px; }
+  .mode-title { font-size: 11px; }
+  .mode-desc { font-size: 9.5px; }
+}
+
+@media (max-width: 460px) {
+  #hud-fps-pill { display: none; }
+  .hud-btn { padding: 5px 6px; min-width: 28px; min-height: 28px; }
+  .hud-pill { padding: 3px 6px; }
+  .controls-bar { font-size: 9.5px; }
+  .shop-item { padding: 8px 10px; gap: 8px; }
+  .shop-item-title { font-size: 11px; }
+  .gfx-chip { font-size: 9.5px; padding: 5px 8px; }
+}
+
+/* Short Landscape Phone Screens */
+@media (max-height: 520px) {
+  .title-card { padding: 10px 14px; }
+  .game-title { font-size: clamp(16px, 3.2vw, 22px) !important; }
+  .game-sub { font-size: 10px; margin: 4px 0 8px; line-height: 1.35; }
+  .mode-selector { gap: 8px; margin-bottom: 8px; }
+  .mode-card { padding: 7px 8px; }
+  .mode-desc { font-size: 9px; line-height: 1.25; }
+  .btn-row { gap: 6px; margin-top: 6px !important; }
+  .btn { padding: 7px 12px; font-size: 10.5px; }
+  .btn.small { padding: 5px 9px; font-size: 9.5px; }
+  .controls-bar { display: none; }
+  .stats-grid { gap: 6px; margin: 8px 0; }
+  .stat-card { padding: 6px; }
+  .stat-card .val { font-size: 14px; }
+  .shop-item { padding: 6px 10px; margin: 5px 0; }
+  .audio-box { padding: 7px 10px; margin-bottom: 7px; }
+  .gfx-section { margin-bottom: 7px; }
+  #action-btn { padding: 6px 10px; gap: 7px; }
+  #booster-btn { padding: 5px 9px; gap: 6px; }
 }

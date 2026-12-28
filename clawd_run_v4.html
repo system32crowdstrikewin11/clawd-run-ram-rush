@@ -27,7 +27,6 @@
   box-sizing: border-box;
   user-select: none;
   -webkit-user-select: none;
-  touch-action: none;
 }
 
 html, body {
@@ -734,6 +733,145 @@ html, body, #game-container {
 }
 @media (max-width: 640px) {
   .sfx-pad { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* BLOCK 8: RESPONSIVE UI SCALING */
+canvas {
+  touch-action: none;
+}
+
+button, label.btn, label.gfx-chip, .mode-card, .gfx-chip, .hud-btn, .hud-pill {
+  touch-action: manipulation;
+}
+
+.audio-range {
+  touch-action: pan-x;
+}
+
+/* Safe scrollable modal centering (prevents top-cropping on mobile & landscape) */
+.overlay {
+  justify-content: flex-start;
+  align-items: center;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+}
+
+.title-card {
+  margin: auto;
+  max-width: min(590px, 100%);
+  touch-action: pan-y;
+}
+
+.gfx-card, .audio-card {
+  max-width: min(620px, 100%);
+}
+
+/* Fluid Top HUD that never clips off-screen */
+.hud-top {
+  flex-wrap: wrap;
+  row-gap: 5px;
+  column-gap: 6px;
+  align-items: flex-start;
+}
+
+.hud-left, .hud-right {
+  flex-wrap: wrap;
+  gap: 5px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.hud-pill {
+  padding: 4px 8px;
+  gap: 5px;
+}
+
+.hud-btn {
+  padding: 6px 7px;
+  min-width: 30px;
+  min-height: 30px;
+}
+
+.shop-item > div:first-child {
+  min-width: 0;
+  flex: 1;
+}
+
+.shop-item .btn {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+#toast, #loot-banner {
+  max-width: calc(100vw - 24px);
+}
+
+#loot-banner-title {
+  font-size: clamp(11px, 2.8vw, 14px);
+}
+
+@media (max-width: 820px) {
+  .stat-lbl { display: none; }
+  .hud-pill { padding: 4px 7px; gap: 4px; }
+  .hud-btn { padding: 5px 7px; }
+}
+
+@media (max-width: 680px) {
+  #hud-best-pill { display: none; }
+  #hud { padding: max(6px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); }
+  .score-val { font-size: clamp(12px, 3.6vw, 16px); }
+  .stat-num { font-size: 11px; }
+  .mult-badge { font-size: 9px; padding: 2px 5px; }
+  #police-hud { top: 44px; padding: 4px 9px; gap: 8px; font-size: 10px; }
+  .chase-track { width: 70px; }
+  #powerup-bars { top: 48px; left: 8px; }
+  .pu-bar-item { width: 126px; padding: 3px 6px; }
+  #action-btn { padding: 6px 10px; gap: 7px; border-radius: 12px; }
+  #action-title { font-size: 10px !important; }
+  #action-sub { font-size: 8px !important; }
+  #booster-btn { padding: 5px 9px; gap: 6px; border-radius: 11px; }
+  .action-badge { font-size: 10.5px; padding: 2px 6px; }
+  .title-card { padding: 14px 14px; border-radius: 16px; }
+  .btn { font-size: 11px; padding: 8px 13px; gap: 5px; }
+  .btn.small { font-size: 10px; padding: 6px 9px; }
+  .mode-selector { gap: 7px; margin-bottom: 10px; }
+  .mode-card { padding: 9px 8px; }
+  .mode-title { font-size: 11px; }
+  .mode-desc { font-size: 9.5px; }
+}
+
+@media (max-width: 460px) {
+  #hud-fps-pill { display: none; }
+  .hud-btn { padding: 5px 6px; min-width: 28px; min-height: 28px; }
+  .hud-pill { padding: 3px 6px; }
+  .controls-bar { font-size: 9.5px; }
+  .shop-item { padding: 8px 10px; gap: 8px; }
+  .shop-item-title { font-size: 11px; }
+  .gfx-chip { font-size: 9.5px; padding: 5px 8px; }
+}
+
+/* Short Landscape Phone Screens */
+@media (max-height: 520px) {
+  .title-card { padding: 10px 14px; }
+  .game-title { font-size: clamp(16px, 3.2vw, 22px) !important; }
+  .game-sub { font-size: 10px; margin: 4px 0 8px; line-height: 1.35; }
+  .mode-selector { gap: 8px; margin-bottom: 8px; }
+  .mode-card { padding: 7px 8px; }
+  .mode-desc { font-size: 9px; line-height: 1.25; }
+  .btn-row { gap: 6px; margin-top: 6px !important; }
+  .btn { padding: 7px 12px; font-size: 10.5px; }
+  .btn.small { padding: 5px 9px; font-size: 9.5px; }
+  .controls-bar { display: none; }
+  .stats-grid { gap: 6px; margin: 8px 0; }
+  .stat-card { padding: 6px; }
+  .stat-card .val { font-size: 14px; }
+  .shop-item { padding: 6px 10px; margin: 5px 0; }
+  .audio-box { padding: 7px 10px; margin-bottom: 7px; }
+  .gfx-section { margin-bottom: 7px; }
+  #action-btn { padding: 6px 10px; gap: 7px; }
+  #booster-btn { padding: 5px 9px; gap: 6px; }
 }
 
   </style>
@@ -3661,11 +3799,7 @@ html, body, #game-container {
 
     if (hasRamp || Math.random() < 0.55) {
       for (let rz = -5; rz <= 5; rz += 2.5) spawnRamStick(laneIdx, zPos + rz, TRAIN_HEIGHT + 0.9);
-      const rooftopRoll = Math.random();
-      if (rooftopRoll < 0.14) spawnPowerup(laneIdx, zPos, 'jetpack', TRAIN_HEIGHT + 1.35);
-      else if (rooftopRoll < 0.28) spawnPowerup(laneIdx, zPos, 'scooter', TRAIN_HEIGHT + 1.25);
-      else if (rooftopRoll < 0.40) spawnPowerup(laneIdx, zPos, 'mystery_box', TRAIN_HEIGHT + 1.15);
-      else if (rooftopRoll < 0.56) spawnGPU(laneIdx, zPos, TRAIN_HEIGHT + 1.15);
+      if (CR.trySpawnRooftopBonus) CR.trySpawnRooftopBonus(laneIdx, zPos, TRAIN_HEIGHT);
     }
   }
 
@@ -4043,6 +4177,7 @@ html, body, #game-container {
 
     // Spawners & FX
     nextSpawnZ: -35, attackTimer: 7, shakeTimer: 0,
+    wavesSincePowerup: 0, flightSpawnCd: 10, scooterCd: 12, jetpackCd: 30,
     lightningFlash: 0, lightningTimer: 4.5,
     prevScreenBeforeModal: 'start'
   };
@@ -4330,6 +4465,7 @@ html, body, #game-container {
       if (state.playMode === 'escape') clawd.ssd.group.visible = true;
       else sam.ssd.group.visible = true;
     }
+    state.flightSpawnCd = Math.max(state.flightSpawnCd, 15);
     showToast('LANDING SHIELD ACTIVE', '#22d3ee', 'shield');
   }
 
@@ -4433,6 +4569,10 @@ html, body, #game-container {
     state.magnetTimer = 0; state.overclockTimer = 0;
     state.boosterStacks = 0;
     state.nextSpawnZ = -34; state.attackTimer = 8;
+    state.wavesSincePowerup = 0;
+    state.flightSpawnCd = 10;
+    state.scooterCd = 12;
+    state.jetpackCd = 30;
 
     clawd.ssd.group.visible = false; sam.ssd.group.visible = false;
     clawd.scooter.group.visible = false; sam.scooter.group.visible = false;
@@ -4578,14 +4718,51 @@ html, body, #game-container {
     updateHUD();
   }
 
+  function canSpawnFlight(kind) {
+    if (state.flightTimer > 0 || state.flightSpawnCd > 0) return false;
+    return kind === 'jetpack' ? (state.jetpackCd <= 0) : (state.scooterCd <= 0);
+  }
+
+  function markFlightSpawned(kind) {
+    if (kind === 'jetpack') {
+      state.flightSpawnCd = 26;
+      state.jetpackCd = 68; // Rare!
+    } else {
+      state.flightSpawnCd = 18;
+      state.scooterCd = 28; // Uncommon!
+    }
+  }
+
+  CR.trySpawnRooftopBonus = (laneIdx, zPos, trainH) => {
+    const roll = Math.random();
+    if (roll < 0.035 && canSpawnFlight('jetpack')) {
+      markFlightSpawned('jetpack');
+      spawnPowerup(laneIdx, zPos, 'jetpack', trainH + 1.35);
+    } else if (roll < 0.115 && canSpawnFlight('scooter')) {
+      markFlightSpawned('scooter');
+      spawnPowerup(laneIdx, zPos, 'scooter', trainH + 1.25);
+    } else if (roll < 0.19) {
+      spawnPowerup(laneIdx, zPos, 'mystery_box', trainH + 1.15);
+    } else if (roll < 0.30) {
+      spawnGPU(laneIdx, zPos, trainH + 1.15);
+    }
+  };
+
   function pickTrackPowerupKind() {
+    const flightRoll = Math.random();
+    if (flightRoll < 0.055 && canSpawnFlight('jetpack')) {
+      markFlightSpawned('jetpack');
+      return 'jetpack';
+    }
+    if (flightRoll < 0.17 && canSpawnFlight('scooter')) {
+      markFlightSpawned('scooter');
+      return 'scooter';
+    }
     const r = Math.random();
-    if (r < 0.20) return 'scooter';
-    if (r < 0.36) return 'jetpack';
-    if (r < 0.54) return 'magnet';
-    if (r < 0.70) return 'mystery_box';
-    if (r < 0.82) return 'booster';
-    if (r < 0.91) return 'overclock';
+    if (r < 0.30) return 'magnet';
+    if (r < 0.54) return 'overclock';
+    if (r < 0.72) return 'mystery_box';
+    if (r < 0.86) return 'booster';
     return 'ssd_pickup';
   }
 
@@ -4593,12 +4770,14 @@ html, body, #game-container {
     const z = state.nextSpawnZ;
     const safeLane = Math.floor(Math.random() * 3);
     const r = Math.random();
+    state.wavesSincePowerup++;
 
     if (r < 0.44) {
       const rampLane = (safeLane + 1) % 3;
       for (let l = 0; l < 3; l++) {
         if (l === safeLane) {
-          if (Math.random() < 0.28) {
+          if (state.wavesSincePowerup >= 2 && Math.random() < 0.15) {
+            state.wavesSincePowerup = 0;
             spawnPowerup(l, z - 3, pickTrackPowerupKind(), 1.3);
           } else {
             for (let k = 0; k < 4; k++) spawnRamStick(l, z - k * 2.8, 0.95);
@@ -4613,7 +4792,8 @@ html, body, #game-container {
     } else if (r < 0.78) {
       for (let l = 0; l < 3; l++) {
         if (l === safeLane) {
-          if (Math.random() < 0.38) {
+          if (state.wavesSincePowerup >= 2 && Math.random() < 0.20) {
+            state.wavesSincePowerup = 0;
             spawnPowerup(l, z, pickTrackPowerupKind(), 1.3);
           } else {
             for (let k = 0; k < 3; k++) spawnRamStick(l, z - k * 2.6, 0.95 + (k === 1 ? 1.25 : 0));
@@ -4629,8 +4809,18 @@ html, body, #game-container {
       spawnServerTrain(0, z - 3, true);
       spawnServerTrain(1, z - 12, false);
       spawnServerTrain(2, z - 20, false);
-      if (Math.random() < 0.5) spawnPowerup(1, z - 12, Math.random() < 0.5 ? 'jetpack' : 'scooter', TRAIN_HEIGHT + 1.35);
-      else spawnGPU(1, z - 12, TRAIN_HEIGHT + 1.2);
+      const bonusRoll = Math.random();
+      if (bonusRoll < 0.08 && canSpawnFlight('jetpack')) {
+        markFlightSpawned('jetpack');
+        spawnPowerup(1, z - 12, 'jetpack', TRAIN_HEIGHT + 1.35);
+      } else if (bonusRoll < 0.24 && canSpawnFlight('scooter')) {
+        markFlightSpawned('scooter');
+        spawnPowerup(1, z - 12, 'scooter', TRAIN_HEIGHT + 1.25);
+      } else if (bonusRoll < 0.52) {
+        spawnPowerup(1, z - 12, 'mystery_box', TRAIN_HEIGHT + 1.15);
+      } else {
+        spawnGPU(1, z - 12, TRAIN_HEIGHT + 1.2);
+      }
       state.nextSpawnZ -= 34;
     }
   }
@@ -4938,6 +5128,11 @@ html, body, #game-container {
       if (state.ramComboTimer > 0) { state.ramComboTimer -= dt; if (state.ramComboTimer <= 0) state.ramCombo = 0; }
       if (state.bubbleTimer > 0) state.bubbleTimer -= dt;
       if (state.shakeTimer > 0) state.shakeTimer -= dt;
+      if (state.flightTimer <= 0) {
+        if (state.flightSpawnCd > 0) state.flightSpawnCd -= dt;
+        if (state.scooterCd > 0) state.scooterCd -= dt;
+        if (state.jetpackCd > 0) state.jetpackCd -= dt;
+      }
 
       // Flight Timer, Exhaust Particles & Dynamic Sky RAM Spawning
       if (flying) {

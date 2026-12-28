@@ -52,6 +52,7 @@
 
     // Spawners & FX
     nextSpawnZ: -35, attackTimer: 7, shakeTimer: 0,
+    wavesSincePowerup: 0, flightSpawnCd: 10, scooterCd: 12, jetpackCd: 30,
     lightningFlash: 0, lightningTimer: 4.5,
     prevScreenBeforeModal: 'start'
   };
@@ -339,6 +340,7 @@
       if (state.playMode === 'escape') clawd.ssd.group.visible = true;
       else sam.ssd.group.visible = true;
     }
+    state.flightSpawnCd = Math.max(state.flightSpawnCd, 15);
     showToast('LANDING SHIELD ACTIVE', '#22d3ee', 'shield');
   }
 
@@ -442,6 +444,10 @@
     state.magnetTimer = 0; state.overclockTimer = 0;
     state.boosterStacks = 0;
     state.nextSpawnZ = -34; state.attackTimer = 8;
+    state.wavesSincePowerup = 0;
+    state.flightSpawnCd = 10;
+    state.scooterCd = 12;
+    state.jetpackCd = 30;
 
     clawd.ssd.group.visible = false; sam.ssd.group.visible = false;
     clawd.scooter.group.visible = false; sam.scooter.group.visible = false;
@@ -587,14 +593,51 @@
     updateHUD();
   }
 
+  function canSpawnFlight(kind) {
+    if (state.flightTimer > 0 || state.flightSpawnCd > 0) return false;
+    return kind === 'jetpack' ? (state.jetpackCd <= 0) : (state.scooterCd <= 0);
+  }
+
+  function markFlightSpawned(kind) {
+    if (kind === 'jetpack') {
+      state.flightSpawnCd = 26;
+      state.jetpackCd = 68; // Rare!
+    } else {
+      state.flightSpawnCd = 18;
+      state.scooterCd = 28; // Uncommon!
+    }
+  }
+
+  CR.trySpawnRooftopBonus = (laneIdx, zPos, trainH) => {
+    const roll = Math.random();
+    if (roll < 0.035 && canSpawnFlight('jetpack')) {
+      markFlightSpawned('jetpack');
+      spawnPowerup(laneIdx, zPos, 'jetpack', trainH + 1.35);
+    } else if (roll < 0.115 && canSpawnFlight('scooter')) {
+      markFlightSpawned('scooter');
+      spawnPowerup(laneIdx, zPos, 'scooter', trainH + 1.25);
+    } else if (roll < 0.19) {
+      spawnPowerup(laneIdx, zPos, 'mystery_box', trainH + 1.15);
+    } else if (roll < 0.30) {
+      spawnGPU(laneIdx, zPos, trainH + 1.15);
+    }
+  };
+
   function pickTrackPowerupKind() {
+    const flightRoll = Math.random();
+    if (flightRoll < 0.055 && canSpawnFlight('jetpack')) {
+      markFlightSpawned('jetpack');
+      return 'jetpack';
+    }
+    if (flightRoll < 0.17 && canSpawnFlight('scooter')) {
+      markFlightSpawned('scooter');
+      return 'scooter';
+    }
     const r = Math.random();
-    if (r < 0.20) return 'scooter';
-    if (r < 0.36) return 'jetpack';
-    if (r < 0.54) return 'magnet';
-    if (r < 0.70) return 'mystery_box';
-    if (r < 0.82) return 'booster';
-    if (r < 0.91) return 'overclock';
+    if (r < 0.30) return 'magnet';
+    if (r < 0.54) return 'overclock';
+    if (r < 0.72) return 'mystery_box';
+    if (r < 0.86) return 'booster';
     return 'ssd_pickup';
   }
 
@@ -602,12 +645,14 @@
     const z = state.nextSpawnZ;
     const safeLane = Math.floor(Math.random() * 3);
     const r = Math.random();
+    state.wavesSincePowerup++;
 
     if (r < 0.44) {
       const rampLane = (safeLane + 1) % 3;
       for (let l = 0; l < 3; l++) {
         if (l === safeLane) {
-          if (Math.random() < 0.28) {
+          if (state.wavesSincePowerup >= 2 && Math.random() < 0.15) {
+            state.wavesSincePowerup = 0;
             spawnPowerup(l, z - 3, pickTrackPowerupKind(), 1.3);
           } else {
             for (let k = 0; k < 4; k++) spawnRamStick(l, z - k * 2.8, 0.95);
@@ -622,7 +667,8 @@
     } else if (r < 0.78) {
       for (let l = 0; l < 3; l++) {
         if (l === safeLane) {
-          if (Math.random() < 0.38) {
+          if (state.wavesSincePowerup >= 2 && Math.random() < 0.20) {
+            state.wavesSincePowerup = 0;
             spawnPowerup(l, z, pickTrackPowerupKind(), 1.3);
           } else {
             for (let k = 0; k < 3; k++) spawnRamStick(l, z - k * 2.6, 0.95 + (k === 1 ? 1.25 : 0));
@@ -638,8 +684,18 @@
       spawnServerTrain(0, z - 3, true);
       spawnServerTrain(1, z - 12, false);
       spawnServerTrain(2, z - 20, false);
-      if (Math.random() < 0.5) spawnPowerup(1, z - 12, Math.random() < 0.5 ? 'jetpack' : 'scooter', TRAIN_HEIGHT + 1.35);
-      else spawnGPU(1, z - 12, TRAIN_HEIGHT + 1.2);
+      const bonusRoll = Math.random();
+      if (bonusRoll < 0.08 && canSpawnFlight('jetpack')) {
+        markFlightSpawned('jetpack');
+        spawnPowerup(1, z - 12, 'jetpack', TRAIN_HEIGHT + 1.35);
+      } else if (bonusRoll < 0.24 && canSpawnFlight('scooter')) {
+        markFlightSpawned('scooter');
+        spawnPowerup(1, z - 12, 'scooter', TRAIN_HEIGHT + 1.25);
+      } else if (bonusRoll < 0.52) {
+        spawnPowerup(1, z - 12, 'mystery_box', TRAIN_HEIGHT + 1.15);
+      } else {
+        spawnGPU(1, z - 12, TRAIN_HEIGHT + 1.2);
+      }
       state.nextSpawnZ -= 34;
     }
   }
@@ -947,6 +1003,11 @@
       if (state.ramComboTimer > 0) { state.ramComboTimer -= dt; if (state.ramComboTimer <= 0) state.ramCombo = 0; }
       if (state.bubbleTimer > 0) state.bubbleTimer -= dt;
       if (state.shakeTimer > 0) state.shakeTimer -= dt;
+      if (state.flightTimer <= 0) {
+        if (state.flightSpawnCd > 0) state.flightSpawnCd -= dt;
+        if (state.scooterCd > 0) state.scooterCd -= dt;
+        if (state.jetpackCd > 0) state.jetpackCd -= dt;
+      }
 
       // Flight Timer, Exhaust Particles & Dynamic Sky RAM Spawning
       if (flying) {
