@@ -57,12 +57,19 @@
             <span class="stat-lbl" style="color: #94a3b8;">BEST</span>
             <span class="stat-num" id="hud-best" style="color: var(--cyan);">0</span>
           </div>
+          <button class="hud-btn" id="btn-audio" title="Audio Studio & Custom Music/Voice">
+            <span class="ico" data-ico="music" data-size="15"></span>
+            <span class="stat-lbl">AUDIO</span>
+          </button>
           <button class="hud-btn" id="btn-gfx" title="ApexEngine GFX Settings">
             <span class="ico" data-ico="gfx" data-size="15"></span>
             <span class="stat-lbl">GFX</span>
           </button>
           <button class="hud-btn" id="btn-mute" title="Toggle Audio & Voice">
             <span class="ico" id="mute-ico" data-ico="soundOn" data-size="15"></span>
+          </button>
+          <button class="hud-btn" id="btn-fullscreen" title="Toggle Fullscreen (F)">
+            <span class="ico" id="fs-ico" data-ico="fullscreenEnter" data-size="15"></span>
           </button>
           <button class="hud-btn" id="btn-pause" title="Pause (P)">
             <span class="ico" data-ico="pause" data-size="15"></span>
@@ -198,11 +205,27 @@
             <span class="ico" data-ico="gfx" data-size="15"></span>
             <span>APEX GFX</span>
           </button>
+          <button class="btn ghost" id="btn-start-audio">
+            <span class="ico" data-ico="music" data-size="15"></span>
+            <span>AUDIO</span>
+          </button>
         </div>
         <div class="btn-row" style="margin-top: 8px;">
+          <button class="btn ghost small" id="btn-start-fs" type="button">
+            <span class="ico" id="start-fs-ico" data-ico="fullscreenEnter" data-size="14"></span>
+            <span id="start-fs-txt">Fullscreen</span>
+          </button>
+          <label class="btn ghost small" for="bgm-file-input" style="cursor: pointer;">
+            <span class="ico" data-ico="music" data-size="14"></span>
+            <span id="start-bgm-lbl">Custom Music</span>
+          </label>
+          <label class="btn ghost small" for="voice-file-input" style="cursor: pointer;">
+            <span class="ico" data-ico="mic" data-size="14"></span>
+            <span id="start-voice-lbl">Custom RAM Voice</span>
+          </label>
           <label class="btn ghost small" for="cop-file-input" style="cursor: pointer;">
             <span class="ico" data-ico="camera" data-size="14"></span>
-            <span>Upload Custom Cop Face</span>
+            <span>Cop Face</span>
           </label>
           <input type="file" id="cop-file-input" accept="image/*" style="display: none;" />
         </div>
@@ -231,6 +254,10 @@
           <button class="btn ghost" id="btn-pause-gfx">
             <span class="ico" data-ico="gfx" data-size="15"></span>
             <span>APEX GFX</span>
+          </button>
+          <button class="btn ghost" id="btn-pause-audio">
+            <span class="ico" data-ico="music" data-size="15"></span>
+            <span>AUDIO</span>
           </button>
           <button class="btn ghost" id="btn-pause-restart">
             <span class="ico" data-ico="restart" data-size="15"></span>
@@ -318,6 +345,80 @@
 
         <div class="btn-row" style="margin-top: 12px;">
           <button class="btn cyan" id="btn-close-gfx">DONE</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- AUDIO STUDIO MODAL -->
+    <div class="overlay dark-bg hidden" id="overlay-audio">
+      <div class="title-card audio-card">
+        <h2 class="game-title" style="font-size: 22px; margin-bottom: 10px; display: inline-flex; align-items: center; gap: 8px;">
+          <span class="ico" data-ico="music" data-size="20"></span>
+          <span>AUDIO STUDIO</span>
+        </h2>
+
+        <div class="gfx-section">
+          <div class="gfx-chips">
+            <button class="gfx-chip" id="toggle-bgm">MUSIC: ON</button>
+            <button class="gfx-chip" id="toggle-sfx">SFX: ON</button>
+            <button class="gfx-chip" id="toggle-voice">RAM VOICE: ON</button>
+          </div>
+          <div class="audio-slider-row">
+            <label for="slider-bgm-vol">MUSIC VOL</label>
+            <input type="range" id="slider-bgm-vol" class="audio-range" min="0" max="100" value="65" />
+            <span id="txt-bgm-vol" style="width: 34px; text-align: right;">65%</span>
+          </div>
+          <div class="audio-slider-row">
+            <label for="slider-sfx-vol">SFX / VOICE</label>
+            <input type="range" id="slider-sfx-vol" class="audio-range" min="0" max="100" value="85" />
+            <span id="txt-sfx-vol" style="width: 34px; text-align: right;">85%</span>
+          </div>
+        </div>
+
+        <div class="audio-box">
+          <div class="gfx-sec-title" style="color: var(--green);">
+            <span class="ico" data-ico="music" data-size="13"></span> BACKGROUND MUSIC (SAVED LOCALLY)
+          </div>
+          <div class="audio-file-badge" id="audio-bgm-name">BUILT-IN: 128 BPM SYNTHWAVE</div>
+          <div class="gfx-chips">
+            <label class="gfx-chip active" for="bgm-file-input" style="cursor: pointer;">UPLOAD MUSIC (MP3/WAV/OGG)</label>
+            <input type="file" id="bgm-file-input" accept="audio/*,.mp3,.wav,.ogg,.m4a,.aac,.flac,.webm" style="display: none;" />
+            <button class="gfx-chip" id="btn-preview-bgm">PREVIEW</button>
+            <button class="gfx-chip" id="btn-reset-bgm">RESET DEFAULT</button>
+          </div>
+        </div>
+
+        <div class="audio-box">
+          <div class="gfx-sec-title" style="color: var(--gold);">
+            <span class="ico" data-ico="mic" data-size="13"></span> "GIVE ME YOUR RAM!" VOICE CLIP
+          </div>
+          <div class="audio-file-badge" id="audio-voice-name">BUILT-IN: MEGAPHONE WAV</div>
+          <div class="gfx-chips">
+            <label class="gfx-chip active-warm" for="voice-file-input" style="cursor: pointer;">UPLOAD VOICE FILE</label>
+            <input type="file" id="voice-file-input" accept="audio/*,.mp3,.wav,.ogg,.m4a,.aac,.flac,.webm" style="display: none;" />
+            <button class="gfx-chip" id="btn-test-voice">TEST VOICE</button>
+            <button class="gfx-chip" id="voice-mode-builtin">MEGAPHONE WAV</button>
+            <button class="gfx-chip" id="voice-mode-tts">SYSTEM TTS</button>
+            <button class="gfx-chip" id="btn-reset-voice">RESET</button>
+          </div>
+        </div>
+
+        <div class="gfx-section" style="margin-bottom: 6px;">
+          <div class="gfx-sec-title">TEST COLLECTIBLE SFX</div>
+          <div class="sfx-pad" id="sfx-test-pad">
+            <button class="gfx-chip" data-sfx="ram">RAM</button>
+            <button class="gfx-chip" data-sfx="skyram">SKY RAM</button>
+            <button class="gfx-chip" data-sfx="gpu">GPU KEY</button>
+            <button class="gfx-chip" data-sfx="ssd">NVMe SSD</button>
+            <button class="gfx-chip" data-sfx="magnet">MAGNET</button>
+            <button class="gfx-chip" data-sfx="scooter">SCOOTER</button>
+            <button class="gfx-chip" data-sfx="jetpack">JETPACK</button>
+            <button class="gfx-chip" data-sfx="box">MYSTERY BOX</button>
+          </div>
+        </div>
+
+        <div class="btn-row" style="margin-top: 10px;">
+          <button class="btn cyan" id="btn-close-audio">DONE</button>
         </div>
       </div>
     </div>
@@ -443,6 +544,7 @@
   <script src="js/audio.js"></script>
   <script src="js/gfx.js"></script>
   <script src="js/models.js"></script>
+  <script src="js/audio_ui.js"></script>
   <script src="js/game.js"></script>
 </body>
 </html>

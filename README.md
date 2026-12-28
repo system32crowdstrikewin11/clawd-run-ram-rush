@@ -23,6 +23,7 @@ No install or build step is needed. The game runs directly in a modern desktop o
 | NVMe SSD / Overdrive | `Space`, `Shift`, `E` | Double-tap |
 | +5x Score Booster | `B` | On-screen button |
 | Pause / resume | `P` or `Esc` | On-screen pause button |
+| Toggle fullscreen | `F` | On-screen fullscreen button |
 
 ## Features
 
@@ -33,7 +34,9 @@ No install or build step is needed. The game runs directly in a modern desktop o
 - GC Magnet, 2x Clock, Overclock, boosters, and mystery boxes
 - Hardware shop with persistent RAM, SSDs, GPUs, boosters, and upgrades
 - Custom cop-face image upload
-- Built-in megaphone voice clip, plus optional custom voice/BGM audio
+- Audio Studio with music/SFX/voice toggles, volume sliders, a collectible SFX test pad, and custom BGM or voice-clip uploads saved locally in the browser
+- Built-in megaphone voice clip, plus System TTS as an alternative voice mode
+- Fullscreen mode with mobile safe-area and viewport support
 
 ## Run locally
 
@@ -67,6 +70,7 @@ The bundle still loads Three.js and Google Fonts from their CDNs.
 │   ├── audio.js          # Web Audio music, SFX, voice, and audio UI
 │   ├── gfx.js            # Renderer, post-processing, settings, adaptive DRS
 │   ├── models.js         # Procedural 3D characters and props
+│   ├── audio_ui.js       # Audio Studio controls and custom audio uploads
 │   └── game.js           # Gameplay, spawning, modes, HUD, and persistence
 ├── clawd_run_v4.html     # Generated single-file standalone build
 ├── bundle.py             # Builds the standalone file

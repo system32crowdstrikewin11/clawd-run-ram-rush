@@ -29,15 +29,19 @@
    * INDEXEDDB PERSISTENCE FOR CUSTOM BGM & CUSTOM VOICE AUDIO FILES
    * ========================================================================= */
   function openAudioDB() {
-    return new Promise((resolve, reject) => {
-      if (!window.indexedDB) { resolve(null); return; }
-      const req = indexedDB.open(DB_NAME, 1);
-      req.onupgradeneeded = () => {
-        const db = req.result;
-        if (!db.objectStoreNames.contains(STORE_NAME)) db.createObjectStore(STORE_NAME);
-      };
-      req.onsuccess = () => resolve(req.result);
-      req.onerror = () => resolve(null);
+    return new Promise((resolve) => {
+      try {
+        if (!window.indexedDB) { resolve(null); return; }
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) db.createObjectStore(STORE_NAME);
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => resolve(null);
+      } catch (e) {
+        resolve(null);
+      }
     });
   }
 
@@ -405,13 +409,25 @@
       toggleBgmPreview() {
         ensure();
         bgmPreviewing = !bgmPreviewing;
-        if (!bgmPreviewing && customBgmEl) customBgmEl.pause();
+        if (bgmPreviewing && customBgmEl && !cfg.muted && cfg.bgmOn) {
+          customBgmEl.volume = Math.max(0, Math.min(1, cfg.bgmVol));
+          customBgmEl.play().catch(() => {});
+        } else if (!bgmPreviewing && customBgmEl) {
+          customBgmEl.pause();
+        }
         if (CR.syncAudioUI) CR.syncAudioUI();
         return bgmPreviewing;
       },
       stopBgmPreview() {
         bgmPreviewing = false;
         if (CR.syncAudioUI) CR.syncAudioUI();
+      },
+      startRunMusic() {
+        ensure();
+        if (!cfg.muted && cfg.bgmOn && customBgmEl) {
+          customBgmEl.volume = Math.max(0, Math.min(1, cfg.bgmVol));
+          customBgmEl.play().catch(() => {});
+        }
       },
       pauseMusic() {
         if (customBgmEl && !customBgmEl.paused && !bgmPreviewing) customBgmEl.pause();

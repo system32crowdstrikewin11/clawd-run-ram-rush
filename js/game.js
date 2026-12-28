@@ -230,7 +230,7 @@
   }
 
   function showOnlyOverlay(id) {
-    ['overlay-start', 'overlay-pause', 'overlay-shop', 'overlay-gameover', 'overlay-gfx'].forEach(oid => {
+    ['overlay-start', 'overlay-pause', 'overlay-shop', 'overlay-gameover', 'overlay-gfx', 'overlay-audio'].forEach(oid => {
       document.getElementById(oid).classList.toggle('hidden', oid !== id);
     });
   }
@@ -420,6 +420,8 @@
 
   function startRun() {
     AudioEngine.ensure();
+    AudioEngine.stopBgmPreview();
+    AudioEngine.startRunMusic();
     clearWorld();
 
     state.screen = 'playing';
@@ -535,6 +537,7 @@
 
   function triggerGameOver(reason) {
     state.screen = 'gameover';
+    AudioEngine.pauseMusic();
     AudioEngine.caught();
     save.bankRam += state.runRam;
     if (state.playMode === 'escape') { if (state.score > save.highScoreEscape) save.highScoreEscape = Math.floor(state.score); }
@@ -692,7 +695,7 @@
     if (e.code === 'Space' || e.code === 'ShiftLeft' || e.code === 'ShiftRight' || e.code === 'KeyE') activateAction();
     if (e.code === 'KeyB') activateScoreBooster();
     if (e.code === 'KeyP' || e.code === 'Escape') {
-      if (state.screen === 'playing') { state.screen = 'paused'; showOnlyOverlay('overlay-pause'); }
+      if (state.screen === 'playing') { state.screen = 'paused'; AudioEngine.pauseMusic(); showOnlyOverlay('overlay-pause'); }
       else if (state.screen === 'paused') { state.screen = 'playing'; showOnlyOverlay(null); }
     }
   });
@@ -729,9 +732,9 @@
     startRun();
   });
 
-  document.getElementById('btn-resume').addEventListener('click', () => { state.screen = 'playing'; showOnlyOverlay(null); });
+  document.getElementById('btn-resume').addEventListener('click', () => { state.screen = 'playing'; AudioEngine.startRunMusic(); showOnlyOverlay(null); });
   document.getElementById('btn-pause').addEventListener('click', () => {
-    if (state.screen === 'playing') { state.screen = 'paused'; showOnlyOverlay('overlay-pause'); }
+    if (state.screen === 'playing') { state.screen = 'paused'; AudioEngine.pauseMusic(); showOnlyOverlay('overlay-pause'); }
     else if (state.screen === 'paused') { state.screen = 'playing'; showOnlyOverlay(null); }
   });
   document.getElementById('btn-mute').addEventListener('click', () => {
@@ -755,9 +758,16 @@
 
   function openGfx(from) {
     state.prevScreenBeforeModal = from;
-    if (from === 'playing') state.screen = 'paused';
+    if (from === 'playing') { state.screen = 'paused'; AudioEngine.pauseMusic(); }
     syncGfxDrawerUI();
     showOnlyOverlay('overlay-gfx');
+  }
+
+  function openAudio(from) {
+    state.prevScreenBeforeModal = from;
+    if (from === 'playing') { state.screen = 'paused'; AudioEngine.pauseMusic(); }
+    if (CR.syncAudioUI) CR.syncAudioUI();
+    showOnlyOverlay('overlay-audio');
   }
 
   document.getElementById('btn-open-shop').addEventListener('click', () => openShop('start'));
@@ -765,6 +775,16 @@
   document.getElementById('btn-start-gfx').addEventListener('click', () => openGfx('start'));
   document.getElementById('btn-pause-gfx').addEventListener('click', () => openGfx('paused'));
   document.getElementById('btn-gfx').addEventListener('click', () => openGfx(state.screen));
+  document.getElementById('btn-audio').addEventListener('click', () => openAudio(state.screen));
+  document.getElementById('btn-start-audio').addEventListener('click', () => openAudio('start'));
+  document.getElementById('btn-pause-audio').addEventListener('click', () => openAudio('paused'));
+  document.getElementById('btn-close-audio').addEventListener('click', () => {
+    AudioEngine.stopBgmPreview();
+    if (state.prevScreenBeforeModal === 'playing') { state.screen = 'playing'; AudioEngine.startRunMusic(); showOnlyOverlay(null); }
+    else if (state.prevScreenBeforeModal === 'start') showOnlyOverlay('overlay-start');
+    else if (state.prevScreenBeforeModal === 'gameover') showOnlyOverlay('overlay-gameover');
+    else showOnlyOverlay('overlay-pause');
+  });
 
   document.getElementById('btn-close-shop').addEventListener('click', () => {
     showOnlyOverlay(state.prevScreenBeforeModal === 'start' ? 'overlay-start' : 'overlay-pause');
@@ -777,7 +797,7 @@
     else showOnlyOverlay('overlay-pause');
   });
 
-  const goMenu = () => { state.screen = 'start'; clearWorld(); showOnlyOverlay('overlay-start'); };
+  const goMenu = () => { state.screen = 'start'; AudioEngine.pauseMusic(); clearWorld(); showOnlyOverlay('overlay-start'); };
   document.getElementById('btn-go-menu').addEventListener('click', goMenu);
   document.getElementById('btn-pause-menu').addEventListener('click', goMenu);
 
@@ -872,6 +892,7 @@
 
     // TITLE SCREEN LIVE 3D SHOWCASE
     if (state.screen === 'start') {
+      AudioEngine.updateMusic(dt, false, false);
       const t = now * 0.0022;
       updateCloudWisps(dt, 14);
       clawd.root.position.set(-1.45, Math.abs(Math.sin(t * 2)) * 0.35, 1.4);
@@ -1206,7 +1227,7 @@
             state.runRam++; state.ramCombo++; state.ramComboTimer = 1.6;
             state.score += (c.isSky ? 40 : 25) * mult;
             if (state.playMode === 'police') state.overdrive = Math.min(100, state.overdrive + 4);
-            AudioEngine.ram(state.ramCombo);
+            AudioEngine.ram(state.ramCombo, c.isSky);
             spawnBurst(c.mesh.position.x, c.mesh.position.y, 0, c.isSky ? 0xf472b6 : 0x34d399, 5);
           } else if (c.type === 'gpu') {
             save.gpus++; persistSave(); state.score += 250 * mult;
@@ -1215,13 +1236,13 @@
             spawnBurst(c.mesh.position.x, c.mesh.position.y, 0, 0xfbbf24, 14);
             showToast('+1 GPU KEY!', '#fbbf24', 'gpu');
           } else if (c.type === 'ssd_pickup') {
-            save.ssds++; persistSave(); AudioEngine.ssdOn(); showToast('+1 NVMe SSD!', '#22d3ee', 'ssd');
+            save.ssds++; persistSave(); AudioEngine.ssdPickup(); showToast('+1 NVMe SSD!', '#22d3ee', 'ssd');
           } else if (c.type === 'magnet') {
-            state.magnetTimer = 12; AudioEngine.gpu();
+            state.magnetTimer = 12; AudioEngine.magnet();
             spawnBurst(state.x, state.y + 1, 0, 0x34d399, 14);
             showToast('GC RAM MAGNET ACTIVE!', '#34d399', 'magnet');
           } else if (c.type === 'overclock') {
-            state.overclockTimer = 15; AudioEngine.gpu();
+            state.overclockTimer = 15; AudioEngine.overclock();
             spawnBurst(state.x, state.y + 1, 0, 0xfbbf24, 14);
             showToast('2x OVERCLOCK!', '#fbbf24', 'overclock');
           } else if (c.type === 'scooter') {
@@ -1270,6 +1291,8 @@
       else worldBubbleEl.classList.remove('show');
 
       updateHUD();
+    } else {
+      AudioEngine.updateMusic(dt, false, false);
     }
 
     const blurAmt = state.flightType === 'jetpack' ? 1.15
@@ -1277,12 +1300,67 @@
     renderSceneWithPost(blurAmt);
   }
 
-  window.addEventListener('resize', () => {
-    camera.aspect = window.innerWidth / window.innerHeight;
+  function handleViewportResize() {
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    camera.aspect = w / h;
     camera.updateProjectionMatrix();
-    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setSize(w, h);
     createRenderTargets(getScale());
+  }
+
+  function isFullscreenActive() {
+    return !!(document.fullscreenElement || document.webkitFullscreenElement);
+  }
+
+  function syncFullscreenUI() {
+    const active = isFullscreenActive();
+    const key = active ? 'fullscreenExit' : 'fullscreenEnter';
+    setIcon(document.getElementById('fs-ico'), key, 15);
+    setIcon(document.getElementById('start-fs-ico'), key, 14);
+    const st = document.getElementById('start-fs-txt');
+    if (st) st.textContent = active ? 'Exit Fullscreen' : 'Fullscreen';
+  }
+
+  async function toggleFullscreen() {
+    const target = document.getElementById('game-container') || document.documentElement;
+    try {
+      if (!isFullscreenActive()) {
+        if (target.requestFullscreen) await target.requestFullscreen({ navigationUI: 'hide' });
+        else if (target.webkitRequestFullscreen) target.webkitRequestFullscreen();
+      } else {
+        if (document.exitFullscreen) await document.exitFullscreen();
+        else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+      }
+    } catch (e) {
+      showToast('FULLSCREEN BLOCKED BY BROWSER', '#fbbf24', 'fullscreenEnter');
+    }
+    syncFullscreenUI();
+    setTimeout(handleViewportResize, 120);
+  }
+
+  const btnFs = document.getElementById('btn-fullscreen');
+  if (btnFs) btnFs.addEventListener('click', toggleFullscreen);
+  const btnStartFs = document.getElementById('btn-start-fs');
+  if (btnStartFs) btnStartFs.addEventListener('click', toggleFullscreen);
+
+  window.addEventListener('keydown', (e) => {
+    if (e.code === 'KeyF' && !e.repeat) toggleFullscreen();
   });
+
+  document.addEventListener('fullscreenchange', () => {
+    syncFullscreenUI();
+    handleViewportResize();
+    setTimeout(handleViewportResize, 120);
+  });
+  document.addEventListener('webkitfullscreenchange', () => {
+    syncFullscreenUI();
+    handleViewportResize();
+    setTimeout(handleViewportResize, 120);
+  });
+  window.addEventListener('resize', handleViewportResize);
+  window.addEventListener('orientationchange', () => setTimeout(handleViewportResize, 160));
+  syncFullscreenUI();
 
   // Boot!
   selectPlayMode('escape');

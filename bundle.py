@@ -9,7 +9,7 @@ html = html.replace(
     f'<style>\n{css}\n  </style>'
 )
 
-for mod in ['icons.js', 'default_voice.js', 'audio.js', 'gfx.js', 'models.js', 'game.js']:
+for mod in ['icons.js', 'default_voice.js', 'audio.js', 'gfx.js', 'models.js', 'audio_ui.js', 'game.js']:
     code = (root / 'js' / mod).read_text(encoding='utf-8')
     html = html.replace(
         f'<script src="js/{mod}"></script>',
